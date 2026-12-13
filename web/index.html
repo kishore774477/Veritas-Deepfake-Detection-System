@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Veritas — Deepfake Detection System</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>Veritas <span class="sub">Deepfake Detection System</span></h1>
+  <p class="tagline">Analyzes an image or frame sequence for forensic signs of manipulation —
+    frequency-domain upsampling artifacts, block-compression quantization footprints, and
+    frame-to-frame temporal consistency — and reports exactly which signals fired, not just a
+    real/fake label. No bundled dataset, no real photos of real people: every demo case below is
+    generated procedurally.</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="analyze">Analyze</button>
+  <button class="tab-btn" data-tab="verify">Verification</button>
+  <button class="tab-btn" data-tab="how">How it works</button>
+</nav>
+
+<main>
+  <section id="tab-analyze" class="tab-panel active">
+    <div class="card">
+      <h2>Try a built-in demo case</h2>
+      <p class="hint">Each case is generated on the fly — no files stored, nothing bundled.</p>
+      <div class="examples" id="demoButtons"></div>
+    </div>
+
+    <div class="card">
+      <h2>Or analyze your own</h2>
+      <div class="upload-row">
+        <label class="upload-label">Single image
+          <input type="file" id="imageUpload" accept="image/*" />
+        </label>
+        <label class="upload-label">Frame sequence (3+ images, in order)
+          <input type="file" id="videoUpload" accept="image/*" multiple />
+        </label>
+      </div>
+    </div>
+
+    <div id="resultOut"></div>
+  </section>
+
+  <section id="tab-verify" class="tab-panel">
+    <div class="card">
+      <h2>Signal separation, measured across many random trials</h2>
+      <p class="hint">Each signal is checked against freshly generated natural vs. manipulated pairs,
+        not the one example shown in the demo tab.</p>
+      <button id="btnSweep">Run sweep</button>
+      <div id="sweepOut"></div>
+    </div>
+  </section>
+
+  <section id="tab-how" class="tab-panel">
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Frequency-domain artifact</strong> — a 2D FFT's high-frequency energy fraction.
+        Natural images concentrate energy at low frequencies; GAN/diffusion decoders built from
+        transposed convolutions leave a real, measurable checkerboard artifact at high frequencies
+        behind.</li>
+      <li><strong>Compression artifact</strong> — the FFT of a block-DCT coefficient's histogram
+        across all 8×8 blocks. Real lossy compression quantizes coefficients onto a discrete grid,
+        producing a comb-like histogram; an unquantized source doesn't.</li>
+      <li><strong>Temporal jitter</strong> — Shi-Tomasi corners tracked frame to frame with
+        Lucas-Kanade optical flow, fit to a straight line over time. Smooth real motion fits almost
+        exactly; content generated independently per frame doesn't. This project does not do real
+        face-landmark detection, and never processes real photos of real people — generic feature
+        points are an honest stand-in for the same temporal-consistency question.</li>
+      <li><strong>Confidence is a fired-signal fraction, not a calibrated probability.</strong> Every
+        signal reports its own score and threshold alongside its verdict, so you can see exactly why
+        a case was flagged — the whole point of showing multiple independent signals instead of one
+        opaque classifier.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
